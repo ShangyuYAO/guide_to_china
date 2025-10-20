@@ -1,0 +1,1 @@
+window.CITY_REGISTRY=[];window.registerCity=function(city){window.CITY_REGISTRY.push(city)};
