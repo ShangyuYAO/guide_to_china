@@ -42,12 +42,6 @@ function route(){
     return;
   }
 
-  // Poster page (Hangzhou Food)
-  if (parts.length===2 && parts[1]==='food-poster') {
-    renderHangzhouFoodPoster(city);
-    return;
-  }
-
   // Category
   const category = parts[1];
   if(parts.length===2){ renderCategory(city, category); return; }
@@ -287,10 +281,16 @@ function renderCategory(city, category){
     ];
   }
 
-  const buildList = (arr)=>`
+  const buildList = (arr)=>{
+    if(category==='food' && city.id==='hangzhou'){
+      // Render the poster cards exactly once
+      return `<div class="list">${itemCardLink(city, category, {__once:true})}</div>`;
+    }
+    return `
     <div class="list">
       ${arr.map(item=>itemCardLink(city, category, item)).join("")}
     </div>`;
+  };
 
   // Optional shortcut buttons to Flat pages for food & souvenirs
   const flatLinks = `
@@ -352,7 +352,42 @@ function itemCardLink(city, category, item){
   const favBtn0 = `<button class="favbtn" data-fav-id="${id}">${favActive?'★Favori':'☆Favori'}</button>`;
   const href0 = `#/${city.id}/${category}/${item.id||encodeURIComponent(item.cn)}`;
 
-  if(category==="attractions"){
+  
+  /* HANGZHOU FOOD CARDS (non-clickable, image-left text-right, 5-line order) */
+  if(category==="food" && city.id==="hangzhou"){
+    if(item && item.__emitted_once) return "";
+    const all = []
+      .concat((window.HZ_FOOD_POSTER&&window.HZ_FOOD_POSTER.featured)||[])
+      .concat((window.HZ_FOOD_POSTER&&window.HZ_FOOD_POSTER.others)||[]);
+
+    return all.map(item=>{
+      const chips = (item.ingredients||[]).map(s=>`<span class="chip">${s}</span>`).join("");
+      const restInline = (item.restaurants||[]).map(n=>`
+        <span class="rest-inline"><span class="rest-name">${n}</span><button class="copy" data-copy="${n}">📋</button></span>
+      `).join(" ");
+
+      const img = item.image ? `<div class="food-imgbox"><img class="food-img" src="${item.image}" alt="${item.cn}" loading="lazy" /></div>` : "";
+
+      return `
+        <div class="card food-card">
+          <div class="food-col-img">${img}</div>
+          <div class="food-col-text">
+            <div class="food-titleline">
+              <span class="cn">${item.cn}</span>
+              <button class="copy" data-copy="${item.cn}">📋</button>
+              ${item.py ? `<span class="py">(${item.py})</span>` : ""}
+            </div>
+            ${chips ? `<div class="food-chipline">${chips}</div>` : ""}
+            ${item.fr ? `<div class="food-desc">${item.fr}</div>` : ""}
+            ${item.avis ? `<div class="food-avis">☁️ ${item.avis}</div>` : ""}
+            ${restInline ? `<div class="food-restline"><span class="food-restlabel">Restaurants recommandés:</span> ${restInline}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+if(category==="attractions"){
     const href = `#/${city.id}/${category}/${item.id||encodeURIComponent(item.cn)}`;
     const favId = `${city.id}:${category}:${item.cn}`;
     const favActive = isFav(favId);
@@ -681,179 +716,3 @@ function renderFlatList(city, category){
     </section>
   `;
 }
-
-
-
-// -------- Poster: Hangzhou Food (海报式单页) --------
-function renderHangzhouFoodPoster(city){
-  const data = window.HANGZHOU_FOOD_POSTER;
-  if(!data){ renderNotFound(); return; }
-
-  const Item = (it, idx)=>`
-    <section class="poster-item">
-      <header class="poster-head">
-        <div class="title">
-          <span class="rank">#${idx+1}</span>
-          <span class="cn">${it.cn}</span>
-          <button class="copy" data-copy="${it.cn}">复制</button>
-        </div>
-        <div class="py">${it.py||''}</div>
-      </header>
-      ${it.image ? `<div class="poster-img"><img src="${it.image}" alt="${it.cn}"></div>` : ''}
-      ${it.fr ? `<p class="poster-desc">${it.fr}</p>` : ''}
-      ${Array.isArray(it.ingredients) && it.ingredients.length ? 
-        `<div class="poster-tags">${it.ingredients.map(x=>`<span>${x}</span>`).join('')}</div>` : ''}
-      ${Array.isArray(it.restaurants) && it.restaurants.length ?
-        `<div class="poster-rest">
-           <div class="label">Restaurants recommandés</div>
-           <ul>
-             ${it.restaurants.map(n=>`<li><span>${n}</span><button class="copy" data-copy="${n}">复制</button></li>`).join('')}
-           </ul>
-         </div>` : ''}
-      <div class="poster-sep"></div>
-    </section>`;
-
-  app.innerHTML = `
-    <div class="poster toolbar">
-      <a class="btn" href="#/${city.id}">← 返回${city.nameFr}</a>
-      <div class="spacer"></div>
-      <div class="mini muted">${city.nameFr} · 美食海报页</div>
-    </div>
-
-    <div class="container">
-      <div class="poster-hero">
-        <h1>杭州 · 美食</h1>
-        <p>Page au format « poster » : faites simplement défiler. Chaque plat affiche le nom chinois (copiable), le pinyin, une courte description en français, des ingrédients simples, et quelques restaurants recommandés.</p>
-        <p class="mini muted">* Cliquez sur « 复制 » pour copier le chinois.</p>
-      </div>
-
-      <section class="poster-section pink">
-        <h2>杭州特色美食</h2>
-        ${data.featured.map((it,i)=>Item(it,i)).join('')}
-      </section>
-
-      <section class="poster-section blue">
-        <h2>其他美食</h2>
-        ${data.others.map((it,i)=>Item(it,i)).join('')}
-      </section>
-
-      <footer class="poster-foot mini muted">Dernière mise à jour : ${new Date().toISOString().slice(0,10)}</footer>
-    </div>
-  `;
-
-  // bind copy
-  app.querySelectorAll('button.copy').forEach(btn=>{
-    btn.addEventListener('click', e=>{
-      const txt = btn.getAttribute('data-copy')||'';
-      copyText(txt);
-    });
-  });
-}
-
-// --- 渲染杭州美食海报页（最小依赖） ---
-function renderHangzhouFoodPoster() {
-  const data = window.HZ_FOOD_POSTER;
-  const root = document.getElementById("app") || document.body;
-
-  if (!data) {
-    root.innerHTML = "<div style='padding:24px;color:#c00;'>数据未加载：请确认 <code>js/data/cities/hangzhou/food_poster.js</code> 在 app.js 之前引入。</div>";
-    return;
-  }
-
-  root.innerHTML = `
-    <main class="poster-root">
-      <section class="poster-intro">
-        <h1 class="poster-title">杭州 · 美食</h1>
-        <p class="poster-desc">Page au format "poster" : faites simplement défiler. Chaque plat affiche le nom chinois (copiable), le pinyin, une courte description en français, des ingrédients clés et des restaurants recommandés.</p>
-        <p class="poster-tip">* 点击中文名或餐厅名旁的“复制”按钮即可。</p>
-      </section>
-
-      <section class="poster-section poster-featured">
-        <div class="poster-section-inner">
-          <h2 class="poster-subtitle">杭州特色美食</h2>
-          ${renderFoodList(data.featured)}
-        </div>
-      </section>
-
-      <section class="poster-section poster-others">
-        <div class="poster-section-inner">
-          <h2 class="poster-subtitle">其他美食</h2>
-          ${renderFoodList(data.others)}
-        </div>
-      </section>
-
-      <footer class="poster-footer">Dernière mise à jour : ${new Date().toISOString().slice(0,10)}</footer>
-    </main>
-  `;
-
-  // 复制按钮事件委托
-  root.querySelectorAll("[data-copy]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const t = btn.getAttribute("data-copy") || "";
-      navigator.clipboard.writeText(t).then(() => {
-        const old = btn.textContent;
-        btn.textContent = "已复制";
-        setTimeout(() => (btn.textContent = old), 900);
-      });
-    });
-  });
-}
-
-function renderFoodList(list) {
-  if (!Array.isArray(list)) return "";
-  return list.map((item, i) => {
-    const ings = (item.ingredients || []).map(s => `<span class="poster-chip">${s}</span>`).join("");
-    const rests = (item.restaurants || []).map(name => `
-      <li class="poster-restaurant">
-        <span>${name}</span>
-        <button class="poster-copy" data-copy="${name}">复制</button>
-      </li>`).join("");
-
-    return `
-      <section class="poster-item">
-        <header class="poster-item-head">
-          <div>
-            <h3 class="poster-item-title">
-              <span class="poster-rank">#${i+1}</span>
-              <span>${item.cn}</span>
-              <button class="poster-copy ml8" data-copy="${item.cn}">复制</button>
-            </h3>
-            <p class="poster-py">${item.py || ""}</p>
-          </div>
-        </header>
-
-        <div class="poster-imgbox">
-          <img class="poster-img" src="${item.image}" alt="${item.cn}" />
-        </div>
-
-        <p class="poster-blurb">${item.fr || ""}</p>
-
-        <div class="poster-ings">${ings}</div>
-
-        ${rests ? `
-        <div class="poster-rest">
-          <div class="poster-rest-title">Restaurants recommandés</div>
-          <ul class="poster-rest-list">${rests}</ul>
-        </div>` : ""}
-
-        <div class="poster-divider"></div>
-      </section>
-    `;
-  }).join("");
-}
-
-// --- 路由：识别 #/hangzhou/food-poster 并渲染 ---
-function router() {
-  const hash = location.hash || "#/";
-  // 只要以 #/hangzhou/food-poster 开头，都进入本页（便于将来扩展子路由）
-  if (hash.startsWith("#/hangzhou/food-poster")) {
-    renderHangzhouFoodPoster();
-    return;
-  }
-  // 其余维持你现有逻辑（如果你已有 router，这里不要 return，按你的原逻辑继续）
-}
-
-// 确保能触发
-window.addEventListener("hashchange", router);
-window.addEventListener("load", router);
-
