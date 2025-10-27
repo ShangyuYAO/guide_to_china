@@ -37,7 +37,7 @@ mais aussi une métropole moderne animée par un esprit d’innovation — berce
   categories:{
     attractions:{ title:"Attractions", items: window.HANGZHOU_ATTRACTIONS || [] },
     restaurants:{ title:"Restaurants", items: window.HANGZHOU_RESTAURANTS || [] },
-    food:{ title:"Cuisine locale", items: window.HANGZHOU_FOOD || [] },
+    food:{ title:"Cuisine locale", items: []},
     souvenirs:{ title:"Produits typiques", items: window.HANGZHOU_SOUVENIRS || [] },
     shopping:{ title:"Shopping", items: window.HANGZHOU_SHOPPING || [] }
   }

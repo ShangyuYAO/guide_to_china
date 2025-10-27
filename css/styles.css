@@ -356,3 +356,8 @@ a.card:not(.scene-ten):not(.zone-lingtea),
   .food-col-img{ order:2; } /* on mobile image below text */
   .food-imgbox{ max-width:none; }
 }
+
+/* Hide flat-menu button on food pages */
+.route-food .btn-flat, .route-food [data-role='flatmenu']{ display:none !important; }
+
+

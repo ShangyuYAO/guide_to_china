@@ -244,7 +244,65 @@ function renderCity(city){
 // ---------- Category ----------
 function renderCategory(city, category){
   const conf = city.categories[category];
-  if(!conf){ renderNotFound(); return; }
+  const __isFood = category==="food";
+
+  // Poster-first rendering for Cuisine locale (food) — independent from conf.items / food.js
+  if(category==="food"){
+    const _conf = conf || {};
+    const poster =
+      city.id==="hangzhou" ? (window.HZ_FOOD_POSTER||null) :
+      city.id==="shanghai" ? (window.SH_FOOD_POSTER||null) :
+      city.id==="suzhou"   ? (window.SZ_FOOD_POSTER||null) : null;
+
+    if(poster){
+      const all = [].concat(poster.featured||[]).concat(poster.others||[]);
+
+      const itemHTML = (item)=>{
+        const chips = (item.ingredients||[]).map(s=>`<span class="chip">${s}</span>`).join("");
+        const restInline = (item.restaurants||[]).map(n=>`
+          <span class="rest-inline"><span class="rest-name">${n}</span><button class="copy" data-copy="${n}">📋</button></span>
+        `).join(" ");
+        const img = item.image ? `<div class="food-imgbox"><img class="food-img" src="${item.image}" alt="${item.cn||''}" loading="lazy" /></div>` : "";
+        return `
+          <div class="card food-card">
+            <div class="food-col-img">${img}</div>
+            <div class="food-col-text">
+              <div class="food-titleline">
+                <span class="cn">${item.cn||''}</span>
+                ${item.cn?`<button class="copy" data-copy="${item.cn}">📋</button>`:""}
+                ${item.py ? `<span class="py">(${item.py})</span>` : ""}
+              </div>
+              ${chips ? `<div class="food-chipline">${chips}</div>` : ""}
+              ${item.fr ? `<div class="food-desc">${item.fr}</div>` : ""}
+              ${item.avis ? `<div class="food-avis">☁️ ${item.avis}</div>` : ""}
+              ${restInline ? `<div class="food-restline"><span class="label">Restaurants recommandés:</span> ${restInline}</div>` : ""}
+            </div>
+          </div>
+        `;
+      };
+
+      const title = _conf?.title || "Cuisine locale";
+      app.innerHTML = `
+        <div class="container">
+          <div class="row">
+            
+            <a class="btn" href="#/${city.id}">← Retour aux catégories</a>
+
+            <div class="spacer"></div>
+            <div class="mini muted">${city.nameFr} · ${title}</div>
+          </div>
+        </div>
+        <section class="container">
+          <div class="flat-title">${title}</div>
+          <div class="flat-list">
+            ${all.map(itemHTML).join('')}
+          </div>
+        </section>
+      `;
+      return;
+    }
+  }
+if(!conf){ renderNotFound(); return; }
 
   let items = Array.isArray(conf.items) ? conf.items.slice() : [];
 
@@ -311,7 +369,7 @@ function renderCategory(city, category){
     </div>
     <section class="container">
       <div class="sectionTitle">${city.nameFr} · ${conf.title}</div>
-      ${flatLinks}
+      ${__isFood?"":flatLinks}
       ${items.length ? buildList(items) : `<div class="emptystate">Pas encore de contenu ici. Ajoutez vos recommandations !</div>`}
     </section>`;
 
@@ -353,38 +411,48 @@ function itemCardLink(city, category, item){
   const href0 = `#/${city.id}/${category}/${item.id||encodeURIComponent(item.cn)}`;
 
   
-  /* HANGZHOU FOOD CARDS (non-clickable, image-left text-right, 5-line order) */
-  if(category==="food" && city.id==="hangzhou"){
-    if(item && item.__emitted_once) return "";
-    const all = []
-      .concat((window.HZ_FOOD_POSTER&&window.HZ_FOOD_POSTER.featured)||[])
-      .concat((window.HZ_FOOD_POSTER&&window.HZ_FOOD_POSTER.others)||[]);
+  /* CITY FOOD CARDS (non-clickable, image-left text-right, 5-line order) */
+  if(category==="food"){
+    const poster = (city.id==="hangzhou") ? (window.HZ_FOOD_POSTER||null)
+                 : (city.id==="shanghai") ? (window.SH_FOOD_POSTER||null)
+                 : (city.id==="suzhou") ? (window.SZ_FOOD_POSTER||null)
+                 : null;
 
-    return all.map(item=>{
-      const chips = (item.ingredients||[]).map(s=>`<span class="chip">${s}</span>`).join("");
-      const restInline = (item.restaurants||[]).map(n=>`
-        <span class="rest-inline"><span class="rest-name">${n}</span><button class="copy" data-copy="${n}">📋</button></span>
-      `).join(" ");
+    if(poster){
+      // Ensure we only emit once per city/category even if itemCardLink is called multiple times
+      window.__FOOD_POSTER_EMITTED = window.__FOOD_POSTER_EMITTED || {};
+      const key = city.id + ":food";
+      if(window.__FOOD_POSTER_EMITTED[key]) return "";
+      window.__FOOD_POSTER_EMITTED[key] = true;
 
-      const img = item.image ? `<div class="food-imgbox"><img class="food-img" src="${item.image}" alt="${item.cn}" loading="lazy" /></div>` : "";
+      const all = [].concat(poster.featured||[]).concat(poster.others||[]);
 
-      return `
-        <div class="card food-card">
-          <div class="food-col-img">${img}</div>
-          <div class="food-col-text">
-            <div class="food-titleline">
-              <span class="cn">${item.cn}</span>
-              <button class="copy" data-copy="${item.cn}">📋</button>
-              ${item.py ? `<span class="py">(${item.py})</span>` : ""}
+      return all.map(item=>{
+        const chips = (item.ingredients||[]).map(s=>`<span class="chip">${s}</span>`).join("");
+        const restInline = (item.restaurants||[]).map(n=>`
+          <span class="rest-inline"><span class="rest-name">${n}</span><button class="copy" data-copy="${n}">📋</button></span>
+        `).join(" ");
+
+        const img = item.image ? `<div class="food-imgbox"><img class="food-img" src="${item.image}" alt="${item.cn||''}" loading="lazy" /></div>` : "";
+
+        return `
+          <div class="card food-card">
+            <div class="food-col-img">${img}</div>
+            <div class="food-col-text">
+              <div class="food-titleline">
+                <span class="cn">${item.cn||''}</span>
+                ${item.cn?`<button class="copy" data-copy="${item.cn}">📋</button>`:""}
+                ${item.py ? `<span class="py">(${item.py})</span>` : ""}
+              </div>
+              ${chips ? `<div class="food-chipline">${chips}</div>` : ""}
+              ${item.fr ? `<div class="food-desc">${item.fr}</div>` : ""}
+              ${item.avis ? `<div class="food-avis">☁️ ${item.avis}</div>` : ""}
+              ${restInline ? `<div class="food-restline"><span class="label">Restaurants recommandés:</span> ${restInline}</div>` : ""}
             </div>
-            ${chips ? `<div class="food-chipline">${chips}</div>` : ""}
-            ${item.fr ? `<div class="food-desc">${item.fr}</div>` : ""}
-            ${item.avis ? `<div class="food-avis">☁️ ${item.avis}</div>` : ""}
-            ${restInline ? `<div class="food-restline"><span class="food-restlabel">Restaurants recommandés:</span> ${restInline}</div>` : ""}
           </div>
-        </div>
-      `;
-    }).join("");
+        `;
+      }).join("");
+    }
   }
 
 if(category==="attractions"){
@@ -705,7 +773,7 @@ function renderFlatList(city, category){
       <div class="row">
         <a class="btn" href="#/${city.id}/${category}">← 返回分类页</a>
         <div class="spacer"></div>
-        <div class="mini muted">${city.nameFr} · ${conf?.title || ''}</div>
+        <div class="mini muted">${city.nameFr} · ${_conf?.title || ''}</div>
       </div>
     </div>
     <section class="container">
