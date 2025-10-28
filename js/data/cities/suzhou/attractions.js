@@ -387,7 +387,7 @@ window.SUZHOU_ATTRACTIONS = [
     open: "08:00–17:00",
     transport: "À pied depuis le Jardin de l’Humble Administrateur / taxi",
     address: "No.23 Yuanlin Rd, district de Gusu (姑苏区园林路23号)",
-    img: "image/attractions/suzhou_shizilin.jpg"
+    img: "image/attractions/shizilin1.jpg"
   }
 },
 
@@ -487,7 +487,7 @@ window.SUZHOU_ATTRACTIONS = [
     open: "08:00–17:00",
     transport: "Bus ou taxi",
     address: "338 Liuyuan Rd, district de Gusu (姑苏区留园路338号)",
-    img: "image/attractions/suzhou_liuyuan.jpg"
+    img: "image/attractions/liuyuan1.jpg"
   }
 },
 
@@ -689,7 +689,7 @@ window.SUZHOU_ATTRACTIONS = [
     open: "07:30–17:00",
     transport: "Métro ligne 3 jusqu’à Shantangjie, puis bus ou marche",
     address: "8 Huqiu Hill Gate, district de Gusu (姑苏区虎丘山门内8号)",
-    img: "image/attractions/huqiu2.jpg"
+    img: "image/attractions/huqiu1.jpg"
   }
 },
 
@@ -783,7 +783,7 @@ window.SUZHOU_ATTRACTIONS = [
     open: "Journée & soir",
     transport: "Métro ligne 1, station Lindun Rd (临顿路)",
     address: "Pingjiang Rd, district de Gusu (姑苏区平江路)",
-    img: "image/attractions/suzhou_pingjiang.jpg"
+    img: "image/attractions/pingjiang3.jpg"
   }
 },
 
@@ -860,7 +860,7 @@ window.SUZHOU_ATTRACTIONS = [
     open: "10:00–22:00",
     transport: "Métro ligne 1, station Culture & Expo Center (文化博览中心)",
     address: "Suzhou Avenue Est, Suzhou Industrial Park (苏州工业园区苏州大道东)",
-    img: "image/attractions/suzhou_center.jpg"
+    img: "image/attractions/suzhouzhongxin2.jpg"
   }
 },
 
@@ -943,7 +943,7 @@ window.SUZHOU_ATTRACTIONS = [
     open: "Ouvert toute la journée",
     transport: "Métro ligne 1, station Culture & Expo Center (文化博览中心)",
     address: "Suzhou Industrial Park, au bord du lac Jinji (苏州工业园区金鸡湖畔)",
-    img: "image/attractions/suzhou_jinji.jpg"
+    img: "image/attractions/jinjihu4.jpg"
   }
 }
 

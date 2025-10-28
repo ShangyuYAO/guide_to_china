@@ -516,7 +516,7 @@ window.SHANGHAI_ATTRACTIONS = [
     highlights: ["Rituels et encens", "Architecture traditionnelle", "Ambiance nocturne"],
     bestTime: "Soir",
     nearby: ["yuyuan"],
-    img: "image/attractions/shanghai_chenghuangmiao.jpg"
+    img: "image/attractions/chenghuangmiao3.jpg"
   }
 },
 
@@ -829,7 +829,7 @@ window.SHANGHAI_ATTRACTIONS = [
     tips: ["Vérifier la disponibilité des audioguides", "Prévoir du temps pour marcher dans le quartier"],
     bestTime: "Journée",
     nearby: ["bund"],
-    img: "image/attractions/shanghai_jewish.jpg"
+    img: "image/attractions/youtai2.jpg"
   }
 },
 
@@ -936,7 +936,7 @@ window.SHANGHAI_ATTRACTIONS = [
     tips: ["Venir uniquement le week-end pour voir le marché", "Bon point de départ pour Nanjing Road"],
     bestTime: "Week-end après-midi",
     nearby: ["sh-museum", "nanjing-road"],
-    img: "image/attractions/shanghai_people.jpg"
+    img: "image/attractions/renminguangchang2.jpg"
   }
 },
 
@@ -1027,7 +1027,7 @@ window.SHANGHAI_ATTRACTIONS = [
     tips: ["Réserver en ligne", "Venir tôt pour éviter les files"],
     bestTime: "Matin en semaine",
     nearby: ["people-square", "nanjing-road"],
-    img: "image/attractions/shanghai_museum.jpg"
+    img: "image/attractions/shangbo1.jpg"
   }
 },
 
@@ -1119,7 +1119,7 @@ window.SHANGHAI_ATTRACTIONS = [
     tips: ["Se perdre dans les ruelles secondaires", "Éviter le week-end après 15:00"],
     bestTime: "Fin d’après-midi & soirée",
     nearby: ["xintiandi", "jingansi"],
-    img: "image/attractions/shanghai_tianzifang.jpg"
+    img: "image/attractions/tianzifang1.jpg"
   }
 },
 
